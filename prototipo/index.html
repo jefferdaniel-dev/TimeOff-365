@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeOff 365 | Prototipo</title>
+<style>
+  :root { --principal:#0b4f59; --acento:#e86f45; --fondo:#f4f7f6; --texto:#1c2b2e; --suave:#5b6b6e; --linea:#dde3e3; --ok:#168057; --mal:#b93232; --espera:#a15c07; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:#e6e9e9; color:var(--texto); font:13px/1.4 "Segoe UI",system-ui,sans-serif; }
+  button, input, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  button:disabled { cursor:not-allowed; }
+  :focus-visible { outline:3px solid var(--acento); outline-offset:2px; }
+
+  .estudio { position:relative; width:1120px; height:720px; margin:0 auto; background:#fff; display:grid; grid-template-rows:44px 46px 1fr; overflow:hidden; }
+  .barra { background:#263238; color:#fff; display:flex; align-items:center; gap:14px; padding:0 16px; }
+  .barra b { font-size:14px; }
+  .aviso { margin-left:auto; background:#ffe3d8; color:#6d2a10; font-weight:600; font-size:12px; padding:3px 10px; border-radius:4px; }
+  .uso { background:#e0eaea; display:flex; justify-content:center; align-items:center; gap:90px; min-height:0; }
+  .quien { width:300px; }
+  .quien h1 { font-size:30px; line-height:1.2; margin:0 0 10px; }
+  .quien p { font-size:16px; margin:0; color:#42555a; }
+  .marco { background:#172123; border-radius:34px; padding:12px; box-shadow:0 10px 30px #0b4f5940; }
+  .telefono { width:340px; height:586px; background:var(--fondo); border-radius:23px; overflow:hidden; display:flex; flex-direction:column; position:relative; }
+  .cabecera { background:var(--principal); color:#fff; height:70px; padding:0 17px; display:flex; align-items:center; gap:10px; font-size:17px; font-weight:600; flex:none; }
+  .cabecera button { background:none; border:0; color:#fff; font-size:20px; padding:4px 8px 4px 0; }
+  .cuerpo { padding:16px 17px; display:flex; flex-direction:column; gap:11px; flex:1; overflow:auto; }
+  .saludo { font-size:19px; font-weight:600; }
+  .saludo small { display:block; font-size:13px; font-weight:400; color:var(--suave); }
+  .opcion { text-align:left; background:#fff; border:1px solid var(--linea); border-radius:6px; padding:14px; font-size:15px; font-weight:600; }
+  .opcion small { display:block; font-weight:400; font-size:12px; color:var(--suave); }
+  .opcion:hover { border-color:var(--principal); }
+  label { font-size:12px; color:var(--suave); display:grid; gap:4px; }
+  .campo { width:100%; background:#fff; border:1px solid #aab6b7; border-radius:4px; padding:9px 10px; font-size:14px; color:var(--texto); }
+  .dias { background:#e0eef0; border-radius:6px; padding:10px 12px; }
+  .dias b { font-size:22px; }
+  .error { color:var(--mal); min-height:18px; }
+  .primario { background:var(--principal); color:#fff; border:0; border-radius:4px; padding:12px; font-size:14px; font-weight:600; }
+  .primario:disabled { background:#d3d9d9; color:#5b6b6e; }
+  .fila { text-align:left; background:#fff; border:1px solid var(--linea); border-radius:6px; padding:12px; display:grid; gap:3px; }
+  .estado { font-weight:600; color:var(--espera); }
+  .estado.Aprobada { color:var(--ok); } .estado.Rechazada { color:var(--mal); }
+  .dato small { display:block; color:var(--suave); }
+  .dato { font-size:15px; }
+  .marcado { outline:3px solid var(--acento); outline-offset:2px; }
+  .enviada { background:#dcf1e7; color:#0d5c3d; border-radius:6px; padding:11px 12px; font-weight:600; }
+  .calendario { position:absolute; left:17px; right:17px; background:#fff; border:1px solid #aab6b7; border-radius:6px; box-shadow:0 8px 20px #0003; padding:12px; z-index:1; }
+  .calendario b { display:block; text-align:center; margin-bottom:8px; font-size:14px; }
+  .calendario div { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+  .calendario span { padding:6px 0; border-radius:4px; }
+  .calendario .libre { color:#879497; } .calendario .elegido { background:var(--principal); color:#fff; font-weight:600; }
+
+  .pasos { list-style:none; margin:0; padding:0; }
+  .pasos li { padding:5px 0 5px 24px; position:relative; color:var(--suave); }
+  .pasos li::before { content:""; position:absolute; left:2px; top:9px; width:11px; height:11px; border-radius:50%; border:2px solid #aab6b7; }
+  .pasos .hecho { color:var(--texto); } .pasos .hecho::before { background:var(--ok); border-color:var(--ok); }
+  .pasos .actual { color:var(--texto); font-weight:600; } .pasos .actual::before { border-color:var(--espera); background:#ffe9c7; }
+  .pasos .fallo { color:var(--mal); } .pasos .fallo::before { background:var(--mal); border-color:var(--mal); }
+  .pestanas { display:flex; gap:4px; align-self:stretch; margin-left:10px; }
+  .pestanas button { background:none; border:0; border-bottom:3px solid transparent; color:#cfd8dc; padding:3px 12px 0; }
+  .pestanas button[aria-current=true] { color:#fff; font-weight:600; border-color:var(--acento); }
+  .pestanas button span { background:var(--acento); color:#25130c; font-weight:700; font-size:11px; border-radius:9px; padding:1px 6px; margin-left:5px; }
+  .externa { display:grid; min-height:0; background:#fff; }
+  .ruta { display:flex; align-items:center; justify-content:center; gap:38px; border-bottom:1px solid var(--linea); list-style:none; margin:0; padding:0; }
+  .ventana { display:grid; grid-template-columns:214px 1fr; min-height:0; }
+  .menu { border-right:1px solid var(--linea); padding:16px 0; background:#f7f9f9; }
+  .menu b { display:block; padding:0 16px 12px; font-size:15px; }
+  .menu :is(button,div) { display:block; width:100%; text-align:left; background:none; border:0; padding:8px 16px; }
+  .menu .sel { background:#e0eef0; font-weight:600; }
+  .contenido { padding:22px 28px; overflow:auto; min-width:0; }
+  .contenido h1 { font-size:22px; margin:0 0 4px; } .contenido > p { margin:0 0 16px; color:var(--suave); }
+  .lista { border-collapse:collapse; width:100%; font-size:13px; }
+  .lista :is(th,td) { text-align:left; padding:9px 10px; border-bottom:1px solid var(--linea); white-space:nowrap; }
+  .lista th { color:var(--suave); font-weight:600; }
+  .lista .nueva td { background:#fff4e3; }
+  .canal-teams .menu { background:#eeeef8; } .canal-teams .menu .sel { background:#fff; }
+  .canal-teams .contenido { background:#f5f5f9; }
+  .mensaje { max-width:600px; background:#fff; border:1px solid #c8cfd0; border-radius:6px; padding:20px 22px; }
+  .canal-teams .mensaje { border-left:4px solid #5558af; }
+  .mensaje h3 { margin:0 0 12px; font-size:18px; }
+  .mensaje dl { display:grid; grid-template-columns:120px 1fr; gap:7px; margin:0 0 14px; font-size:14px; }
+  .mensaje dt { color:var(--suave); } .mensaje dd { margin:0; }
+  .acciones { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .acciones button { border:1px solid #aab6b7; background:#fff; border-radius:4px; padding:9px 18px; font-weight:600; }
+  .acciones .si { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .remite { border-bottom:1px solid var(--linea); padding-bottom:12px; margin-bottom:18px; font-size:14px; }
+  .demo .contenido { padding-bottom:60px; }
+  .leyenda { position:absolute; left:0; right:0; bottom:0; background:#263238; color:#fff; text-align:center; font-size:17px; font-weight:600; padding:9px 12px; z-index:2; }
+  .demo .uso { padding-bottom:42px; } .demo .telefono { height:550px; }
+  .cursor { position:absolute; width:22px; height:22px; border-radius:50%; background:#e86f4599; border:2px solid #fff; box-shadow:0 0 0 1px #0006; transform:translate(-50%,-50%); z-index:3; }
+  @media (max-width:1119px) and (min-width:1px) {
+    body:not(.demo) .estudio { width:auto; height:auto; display:block; }
+    body:not(.demo) .barra { padding:10px 16px; flex-wrap:wrap; }
+    body:not(.demo) .uso { flex-direction:column; gap:18px; padding:18px 12px; }
+    body:not(.demo) .quien { width:auto; max-width:364px; } body:not(.demo) .quien h1 { font-size:22px; }
+    body:not(.demo) .marco { width:100%; max-width:364px; } body:not(.demo) .telefono { width:100%; }
+    body:not(.demo) .pestanas { order:9; width:100%; margin:0; overflow:auto; }
+    body:not(.demo) .ruta { flex-wrap:wrap; justify-content:flex-start; gap:0 20px; padding:6px 16px; }
+    body:not(.demo) .ventana { display:block; }
+    body:not(.demo) .contenido { padding:16px; }
+  }
+</style>
+</head>
+<body>
+<main class="estudio">
+  <header class="barra"><b>TimeOff 365</b><span>Veltramar</span><nav class="pestanas" id="pestanas" aria-label="Aplicaciones"></nav><span class="aviso">Simulación para entender el funcionamiento</span></header>
+  <ol class="pasos ruta" id="ruta" aria-label="Avance del flujo"></ol>
+  <div class="uso" id="uso">
+    <div class="quien"><h1 id="titular"></h1><p id="detalle" aria-live="polite"></p></div>
+    <div class="marco"><div class="telefono" id="telefono"></div></div>
+  </div>
+  <div class="externa" id="externa" hidden></div>
+</main>
+<script src="reglas.js"></script>
+<script>
+const R = window.Reglas;
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const parametro = new URLSearchParams(location.search).get('cuadro');
+const enDemo = parametro !== null;
+const HOY_DEMO = '2027-01-12';
+const hoyBogota = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const hoy = enDemo ? HOY_DEMO : hoyBogota();
+const festivos = [0, 1].flatMap((n) => R.festivosColombia(Number(hoy.slice(0, 4)) + n));
+const fecha = (iso) => iso ? new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso + 'T00:00:00Z')) : '';
+
+const PERSONAS = [
+  ['Valentina Ríos', 'Andrés Montoya', 'Operaciones', 'No'], ['Mateo Quintero', 'Andrés Montoya', 'Operaciones', 'No'],
+  ['Andrés Montoya', 'Sara Villamil', 'Operaciones', 'No'], ['Sara Villamil', 'Lucía Cárdenas', 'Dirección', 'No'],
+  ['Lucía Cárdenas', 'Sara Villamil', 'Talento Humano', 'Sí'], ['Tomás Arboleda', 'Lucía Cárdenas', 'Talento Humano', 'Sí'],
+];
+// Una fila de otra persona, para que la lista no empiece vacía.
+let diaMateo = R.sumarDias(hoy, 40);
+while (R.diasHabiles(diaMateo, R.sumarDias(diaMateo, 1), festivos) !== 1) diaMateo = R.sumarDias(diaMateo, 1);
+const OTRAS = [{ id: 1, empleado: 'Mateo Quintero', tipo: 'Cumpleaños', inicio: diaMateo, regreso: '', dias: 1, estado: 'Aprobada' }];
+
+const s = {
+  vista: 'app', lista: 'Solicitudes', resaltarMes: '',
+  pantalla: 'scrInicio', enviada: false, tipo: 'Vacaciones', inicio: '', regreso: '', motivo: '',
+  solicitudes: [], abierta: null, comentario: '',
+};
+const actual = () => s.solicitudes.find((x) => x.id === s.abierta) || s.solicitudes.at(-1);
+const validacion = () => R.validar(s, { hoy, festivos, previas: s.solicitudes });
+
+function ir(pantalla) { s.pantalla = pantalla; s.enviada = false; }
+function elegir(tipo) { Object.assign(s, { tipo, inicio: '', regreso: '', motivo: '' }); ir('scrSolicitud'); }
+function enviar() {
+  const v = validacion();
+  if (!v.ok) return;
+  const id = OTRAS.length + s.solicitudes.length + 1;
+  s.solicitudes.push({ id, empleado: 'Valentina Ríos', tipo: s.tipo, inicio: s.inicio, regreso: s.tipo === 'Vacaciones' ? s.regreso : '', dias: v.dias, motivo: s.motivo, estado: 'Pendiente líder', rechazo: '', etapa: '' });
+  s.abierta = id;
+  ir('scrMisSolicitudes');
+  s.enviada = true;
+}
+function responder(respuesta) {
+  const x = actual();
+  x.etapa = x.estado;
+  x.estado = R.siguienteEstado(x.estado, respuesta);
+  if (x.estado === 'Rechazada') x.rechazo = respuesta === 'Vencida' ? 'Sin respuesta en 5 días.' : s.comentario.trim() || 'Sin comentario.';
+  s.comentario = '';
+}
+
+const cab = (titulo, volver) => `<div class="cabecera">${volver ? `<button data-ir="${volver}" aria-label="Volver">←</button>` : ''}<span data-c="lblTitulo">${esc(titulo)}</span></div>`;
+const rango = (x) => x.regreso ? `${fecha(x.inicio)} a ${fecha(x.regreso)}` : fecha(x.inicio);
+
+const VISTAS = {
+  scrInicio() {
+    const c = [
+      `<div class="saludo" data-c="lblSaludo">Hola, Valentina Ríos<small>¿Qué quieres solicitar?</small></div>`,
+      `<button class="opcion" data-c="btnVacaciones" data-tipo="Vacaciones">Vacaciones<small>Mínimo 2 días hábiles</small></button>`,
+      `<button class="opcion" data-c="btnCumpleanos" data-tipo="Cumpleaños">Cumpleaños<small>Un día al año</small></button>`,
+      `<button class="opcion" data-c="btnFamilia" data-tipo="Día de la Familia">Día de la Familia<small>Un día por semestre</small></button>`,
+      `<button class="primario" data-c="btnMisSolicitudes" data-ir="scrMisSolicitudes">Mis solicitudes</button>`,
+    ];
+    return cab('TimeOff 365') + `<div class="cuerpo">${c.join('')}</div>`;
+  },
+  scrSolicitud() {
+    const vac = s.tipo === 'Vacaciones';
+    // En la demostración se usa texto para que el formato de fecha no dependa del navegador.
+    const campo = (nombre, valor) => enDemo
+      ? `<span class="campo" data-c="${nombre}">${valor ? fecha(valor) : 'Seleccionar fecha'}</span>`
+      : `<input class="campo" type="date" data-c="${nombre}" min="${R.sumarDias(hoy, R.ANTICIPACION)}" value="${valor}">`;
+    return cab(s.tipo, 'scrInicio') + `<div class="cuerpo">
+      <label>${vac ? 'Fecha de inicio' : 'Fecha'}${campo('dpInicio', s.inicio)}</label>
+      ${vac ? `<label>Fecha de regreso${campo('dpRegreso', s.regreso)}</label>` : ''}
+      <div class="dias" data-c="lblDias" aria-live="polite"></div>
+      <label>Motivo (opcional)<textarea class="campo" rows="2" maxlength="500" data-c="txtMotivo">${esc(s.motivo)}</textarea></label>
+      <div class="error" data-c="lblError" role="status"></div>
+      <button class="primario" data-c="btnEnviar" data-enviar>Enviar solicitud</button></div>`;
+  },
+  scrMisSolicitudes() {
+    const filas = [...s.solicitudes].reverse().map((x) => `<button class="fila" data-c="galSolicitudes" data-abrir="${x.id}"><b>${esc(x.tipo)}</b><span>${rango(x)}</span><span class="estado ${x.estado}">${x.estado}</span></button>`);
+    return cab('Mis solicitudes', 'scrInicio') + `<div class="cuerpo">${s.enviada ? '<div class="enviada" role="status">Solicitud enviada</div>' : ''}${filas.join('') || '<p>Aún no tienes solicitudes. Vuelve al inicio para crear una.</p>'}</div>`;
+  },
+  scrDetalle() {
+    const x = actual();
+    return cab(x.tipo, 'scrMisSolicitudes') + `<div class="cuerpo">
+      <div class="dato"><small>Estado</small><span class="estado ${x.estado}" data-c="lblEstado">${x.estado}</span></div>
+      <div class="dato" data-c="lblFechas"><small>Fechas</small>${rango(x)}</div>
+      <div class="dato"><small>Días hábiles</small>${x.dias}</div>
+      ${x.motivo ? `<div class="dato"><small>Motivo</small>${esc(x.motivo)}</div>` : ''}
+      ${x.rechazo ? `<div class="dato" data-c="lblMotivoRechazo"><small>Motivo del rechazo</small>${esc(x.rechazo)}</div>` : ''}
+      ${x.estado === 'Aprobada' ? `<button class="primario" data-c="btnPDF" data-pdf>Ver confirmación (PDF)</button>` : ''}</div>`;
+  },
+};
+
+function pintarValidacion() {
+  if (s.pantalla !== 'scrSolicitud') return;
+  const v = validacion();
+  $('[data-c=lblDias]').innerHTML = `<b>${v.dias}</b> ${v.dias === 1 ? 'día hábil' : 'días hábiles'}`;
+  $('[data-c=lblError]').textContent = v.mensaje;
+  $('[data-c=btnEnviar]').disabled = !v.ok;
+}
+
+const aprobador = (x) => x.estado === 'Pendiente líder' ? 'Andrés Montoya' : 'Lucía Cárdenas';
+const textoDias = (n) => `${n} ${n === 1 ? 'día hábil' : 'días hábiles'}`;
+const pdf = (x) => x.estado === 'Aprobada' ? `${x.inicio.slice(0, 4)}_${x.id}.pdf` : '';
+
+function pasos(x) {
+  const nombres = ['Validar reglas', 'Aprobación del líder', 'Aprobación de Talento Humano', 'PDF y notificación'];
+  if (!x) return nombres.map((n) => `<li>${n}</li>`).join('');
+  const i = 1 + ['Pendiente líder', 'Pendiente TH', 'Aprobada'].indexOf(x.estado === 'Rechazada' ? x.etapa : x.estado);
+  return nombres.map((n, k) => `<li class="${k < i || x.estado === 'Aprobada' ? 'hecho' : k > i ? '' : x.estado === 'Rechazada' ? 'fallo' : 'actual'}">${n}</li>`).join('');
+}
+
+function vistaSharePoint() {
+  const tabla = (columnas, filas) => `<table class="lista"><thead><tr>${columnas.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filas.join('')}</tbody></table>`;
+  const fila = (celdas, nueva) => `<tr class="${nueva ? 'nueva' : ''}">${celdas.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+  const listas = {
+    Solicitudes: ['Cada solicitud es una fila. El flujo actualiza el estado.', () => tabla(['ID', 'Empleado', 'Tipo', 'FechaInicio', 'FechaRegreso', 'NumeroDias', 'Estado', 'RutaPDF'],
+      [...s.solicitudes].reverse().concat(OTRAS).map((x) => fila([x.id, x.empleado, esc(x.tipo), x.inicio, x.regreso, x.dias, `<span class="estado ${x.estado}">${x.estado}</span>`, pdf(x)], x === actual())))],
+    Empleados: ['Define quién aprueba a quién. La mantiene Talento Humano.', () => tabla(['Nombre', 'Líder', 'Area', 'EsTH'], PERSONAS.map((p) => fila(p)))],
+    Festivos: ['Estos días no cuentan como vacaciones.', () => tabla(['Nombre', 'Fecha'], festivos.filter((f) => f.fecha >= hoy).slice(0, 10).map((f) => fila([f.nombre, f.fecha], s.resaltarMes && f.fecha.startsWith(s.resaltarMes))))],
+  };
+  const [texto, contenido] = listas[s.lista];
+  return `<div class="ventana"><nav class="menu" aria-label="Listas"><b>Sitio TimeOff</b>${Object.keys(listas).map((l) => `<button data-lista="${l}" class="${l === s.lista ? 'sel' : ''}">${l}</button>`).join('')}</nav>
+    <div class="contenido"><h1>${s.lista}</h1><p>${texto}</p>${contenido()}</div></div>`;
+}
+
+function vistaCanal(canal) {
+  const x = actual(), teams = canal === 'teams';
+  const menu = teams ? ['Actividad', 'Chat', 'Aprobaciones', 'Calendario'] : ['Bandeja de entrada', 'Enviados', 'Archivo'];
+  const sel = teams ? 'Aprobaciones' : 'Bandeja de entrada';
+  let cuerpo;
+  if (!x) cuerpo = '<p>No hay aprobaciones. Envía una solicitud desde la app.</p>';
+  else if (!x.estado.startsWith('Pendiente')) cuerpo = `<p>No quedan aprobaciones pendientes. La solicitud ${x.id} está <span class="estado ${x.estado}">${x.estado}</span>.</p>`;
+  else {
+    const cargo = x.estado === 'Pendiente líder' ? 'líder' : 'Talento Humano';
+    cuerpo = `${teams ? '' : `<div class="remite"><b>Power Automate</b><br>Para: ${aprobador(x)}</div>`}
+      <div class="mensaje"><h3>${esc(x.tipo)}: ${x.empleado}</h3>
+      <dl><dt>Fechas</dt><dd>${rango(x)}</dd><dt>Duración</dt><dd>${textoDias(x.dias)}</dd>${x.motivo ? `<dt>Motivo</dt><dd>${esc(x.motivo)}</dd>` : ''}
+      ${x.estado === 'Pendiente TH' ? '<dt>Líder</dt><dd>Aprobada por Andrés Montoya</dd>' : ''}<dt>Responde</dt><dd>${aprobador(x)}, ${cargo}</dd></dl>
+      <label>Comentario<input class="campo" id="comentario" maxlength="300" value="${esc(s.comentario)}"></label>
+      <div class="acciones"><button class="si" data-resp="Aprobar">Aprobar</button><button data-resp="Rechazar">Rechazar</button>
+      ${enDemo ? '' : '<button data-resp="Vencida">Simular 5 días sin respuesta</button>'}</div></div>`;
+  }
+  return `<div class="ventana canal-${canal}"><div class="menu"><b>${teams ? 'Teams' : 'Correo'}</b>${menu.map((m) => `<div class="${m === sel ? 'sel' : ''}">${m}</div>`).join('')}</div>
+    <div class="contenido"><h1>${teams ? 'Aprobaciones' : x?.estado.startsWith('Pendiente') ? `Solicitud por aprobar: ${esc(x.tipo)}` : 'Bandeja de entrada'}</h1>${teams ? '<p>Recibidas</p>' : ''}${cuerpo}</div></div>`;
+}
+
+function pintarVista() {
+  const x = actual(), espera = x?.estado.startsWith('Pendiente');
+  $('#pestanas').innerHTML = [['app', 'Power Apps'], ['sharepoint', 'SharePoint'], ['teams', 'Teams'], ['correo', 'Correo']].map(([v, n]) =>
+    `<button data-vista="${v}" aria-current="${v === s.vista}">${n}${espera && (v === 'teams' || v === 'correo') ? '<span aria-label="1 pendiente">1</span>' : ''}</button>`).join('');
+  const app = s.vista === 'app';
+  $('#ruta').innerHTML = pasos(x);
+  $('#uso').hidden = !app;
+  $('#externa').hidden = app;
+  $('#externa').innerHTML = app ? '' : s.vista === 'sharepoint' ? vistaSharePoint() : vistaCanal(s.vista);
+}
+
+// Texto junto al teléfono: explica qué ocurre fuera de la app.
+function pintarContexto() {
+  const x = s.solicitudes.length ? actual() : null;
+  $('#titular').textContent = 'Valentina usa la app desde su teléfono';
+  $('#detalle').textContent = !x || s.pantalla === 'scrSolicitud' || s.pantalla === 'scrInicio' ? 'Trabaja en Operaciones. Pide sus días sin formatos de Excel ni correos de seguimiento.'
+    : x.estado.startsWith('Pendiente') ? `${aprobador(x)} ya tiene la solicitud en Teams y en su correo. Puede responder desde cualquiera de los dos.`
+    : x.estado === 'Aprobada' ? 'Su líder y Talento Humano aprobaron. La confirmación queda disponible en la app.'
+    : 'La solicitud fue rechazada. El motivo aparece en el detalle.';
+}
+
+function pintar() {
+  $('#telefono').innerHTML = VISTAS[s.pantalla]();
+  pintarValidacion(); pintarContexto(); pintarVista();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.vista) s.vista = d.vista;
+  else if (d.lista) s.lista = d.lista;
+  else if (d.tipo) elegir(d.tipo);
+  else if (d.ir) ir(d.ir);
+  else if (d.abrir) { s.abierta = Number(d.abrir); ir('scrDetalle'); }
+  else if (d.resp) responder(d.resp);
+  else if ('enviar' in d) enviar();
+  else if ('pdf' in d) { b.textContent = 'El PDF se genera en la app real'; return; }
+  pintar();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'comentario') { s.comentario = e.target.value; return; }
+  const campo = { dpInicio: 'inicio', dpRegreso: 'regreso', txtMotivo: 'motivo' }[e.target.dataset.c];
+  if (campo) { s[campo] = e.target.value; pintarValidacion(); }
+});
+// Demostración: cada cuadro es { ms, texto, hacer, toca, marca, calendario }
+const ver = (vista, lista = 'Solicitudes') => { s.vista = vista; s.lista = lista; };
+const escribir = (texto) => ({ ms: 260, texto: 'Escribe el motivo', hacer: () => { s.motivo = texto; } });
+const DEMO = [
+  { ms: 1900, texto: 'Valentina abre la app' },
+  { ms: 1000, texto: 'Elige Vacaciones', toca: '[data-c=btnVacaciones]' },
+  { ms: 900, texto: 'Elige la fecha de inicio', hacer: () => elegir('Vacaciones'), toca: '[data-c=dpInicio]' },
+  { ms: 1200, texto: 'Elige la fecha de inicio', calendario: ['dpInicio', '2027-03-15'], toca: '.elegido' },
+  { ms: 800, texto: 'Elige la fecha de regreso', hacer: () => { s.inicio = '2027-03-15'; }, toca: '[data-c=dpRegreso]' },
+  { ms: 1200, texto: 'Elige la fecha de regreso', calendario: ['dpRegreso', '2027-03-29'], toca: '.elegido' },
+  { ms: 2300, texto: 'La app calcula 7 días hábiles, sin fines de semana ni festivos', hacer: () => { s.regreso = '2027-03-29'; }, marca: '[data-c=lblDias]' },
+  escribir('Viaje'), escribir('Viaje fam'), escribir('Viaje familiar'),
+  { ms: 1000, texto: 'Envía la solicitud', toca: '[data-c=btnEnviar]' },
+  { ms: 2000, texto: 'Solicitud enviada: pendiente del líder', hacer: enviar },
+  { ms: 2600, texto: 'En SharePoint se crea la fila', hacer: () => ver('sharepoint') },
+  { ms: 2300, texto: 'Los festivos también salen de una lista de SharePoint', hacer: () => { s.resaltarMes = '2027-03'; ver('sharepoint', 'Festivos'); } },
+  { ms: 2000, texto: 'Al líder le llega la aprobación a Teams', hacer: () => ver('teams') },
+  { ms: 1200, texto: 'El líder aprueba desde Teams', toca: '[data-resp=Aprobar]' },
+  { ms: 2300, texto: 'SharePoint se actualiza: pendiente de Talento Humano', hacer: () => { responder('Aprobar'); ver('sharepoint'); } },
+  { ms: 2000, texto: 'A Talento Humano le llega al correo', hacer: () => ver('correo') },
+  { ms: 1200, texto: 'Talento Humano aprueba desde el correo', toca: '[data-resp=Aprobar]' },
+  { ms: 2600, texto: 'SharePoint: aprobada y con su PDF', hacer: () => { responder('Aprobar'); ver('sharepoint'); } },
+  { ms: 1500, texto: 'Valentina vuelve a la app', hacer: () => { ver('app'); ir('scrMisSolicitudes'); }, toca: '[data-c=galSolicitudes]' },
+  { ms: 3200, texto: 'Vacaciones aprobadas, con confirmación en PDF', hacer: () => ir('scrDetalle') },
+];
+
+function abrirCalendario([control, elegido]) {
+  const mes = elegido.slice(0, 7), celdas = [];
+  const primero = (new Date(mes + '-01T00:00:00Z').getUTCDay() + 6) % 7;
+  for (let i = 0; i < primero; i++) celdas.push('<span></span>');
+  for (let d = mes + '-01'; d.startsWith(mes); d = R.sumarDias(d, 1)) {
+    const libre = R.diasHabiles(d, R.sumarDias(d, 1), festivos) === 0;
+    celdas.push(`<span class="${d === elegido ? 'elegido' : libre ? 'libre' : ''}">${Number(d.slice(8))}</span>`);
+  }
+  const titulo = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(elegido + 'T00:00:00Z'));
+  const campo = $(`[data-c=${control}]`).getBoundingClientRect(), tel = $('#telefono').getBoundingClientRect();
+  $('#telefono').insertAdjacentHTML('beforeend', `<div class="calendario" style="top:${campo.bottom - tel.top + 4}px"><b>${titulo}</b><div>${[...'LMMJVSD'].map((l) => `<span class="libre">${l}</span>`).join('')}${celdas.join('')}</div></div>`);
+}
+
+if (enDemo) {
+  document.body.classList.add('demo');
+  const n = Math.max(0, Math.min(Number(parametro) || 0, DEMO.length - 1));
+  for (let i = 0; i <= n; i++) DEMO[i].hacer?.();
+  pintar();
+  const cuadro = DEMO[n];
+  if (cuadro.calendario) abrirCalendario(cuadro.calendario);
+  if (cuadro.marca) $(cuadro.marca).classList.add('marcado');
+  $('.estudio').insertAdjacentHTML('beforeend', `<div class="leyenda">${cuadro.texto}</div>`);
+  if (cuadro.toca) {
+    const t = $(cuadro.toca).getBoundingClientRect(), base = $('.estudio').getBoundingClientRect();
+    $('.estudio').insertAdjacentHTML('beforeend', `<div class="cursor" style="left:${t.left - base.left + t.width * 0.8}px;top:${t.top - base.top + t.height * 0.7}px"></div>`);
+  }
+  // generar_gif.py lee de aquí la duración de cada cuadro.
+  document.documentElement.dataset.duraciones = DEMO.map((d) => d.ms).join(',');
+} else pintar();
+</script>
+</body>
+</html>
