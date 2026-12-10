@@ -1,11 +1,12 @@
 ---
 name: construir-pantalla
-description: Crea o modifica pantallas y fórmulas Power Fx de la app de lienzo TimeOff 365. Usar para cualquier trabajo en scrInicio, scrSolicitud, scrMisSolicitudes o scrDetalle, o ante un error de fórmula.
+description: Crea o modifica pantallas y fórmulas Power Fx de la app de lienzo TimeOff 365. Usar para cualquier trabajo en scrInicio, scrSolicitud, scrMisSolicitudes scrDetalle o scrAsistente, o ante un error de fórmula.
 ---
 
 # Construir una pantalla
 
 1. Lee la sección 3 de `docs/especificacion.md`. Usa esos nombres. Si hace falta un control o variable nuevos, agrégalos primero ahí.
+   Para `scrAsistente`, lee también `docs/asistente.md` y confirma la licencia antes de empezar.
 2. Con el plugin `canvas-apps`: la app debe estar guardada y abierta en Studio con coautoría activa. Sincroniza el estado actual antes de editar para no pisar cambios ajenos.
 3. Las fuentes de datos se agregan desde el panel Datos de Studio. Comprueba que existan antes de escribir fórmulas.
 4. Construye una sola pantalla y compárala con `prototipo/index.html`.

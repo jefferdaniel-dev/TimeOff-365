@@ -113,6 +113,14 @@ Construirlo por tramos, probando cada uno: validación (pasos 1-8), líder (9-10
 
 **Evidencia:** A1-A9 comprobados con al menos cuatro cuentas: empleado, líder y dos de TH.
 
+### Opcional: asistente de IA
+
+Solo después de verificar la app sin él, y con la licencia confirmada. Diseño, prompt y pruebas en [asistente.md](asistente.md).
+
+> Construye scrAsistente según docs/asistente.md. Prueba B1-B5 y no cambies scrSolicitud.
+
+**Evidencia:** B1-B5 comprobados.
+
 ### Fase 6: Publicación
 
 Empaquetar app y flujo en una solución, publicar, compartir con un grupo pequeño y activar el [aviso anual de festivos](cargar-festivos.md).
@@ -127,6 +135,7 @@ Empaquetar app y flujo en una solución, publicar, compartir con un grupo peque�
 | Un flujo, no uno por tipo | Los tres tipos solo difieren en la validación |
 | El flujo repite las validaciones | La app no es una barrera de seguridad |
 | Rechazar si faltan festivos | Es mejor detenerse que contar mal los días |
+| El asistente llena el formulario, pero no envía | Un error de la IA se ve y se corrige antes de crear la solicitud |
 | Saldo de días fuera de alcance | Requiere historial laboral y reglas que TH debe definir |
 
 ## 7. Para reutilizar el método

@@ -46,11 +46,13 @@
   .dato { font-size:15px; }
   .marcado { outline:3px solid var(--acento); outline-offset:2px; }
   .enviada { background:#dcf1e7; color:#0d5c3d; border-radius:6px; padding:11px 12px; font-weight:600; }
-  .calendario { position:absolute; left:17px; right:17px; background:#fff; border:1px solid #aab6b7; border-radius:6px; box-shadow:0 8px 20px #0003; padding:12px; z-index:1; }
-  .calendario b { display:block; text-align:center; margin-bottom:8px; font-size:14px; }
-  .calendario div { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
-  .calendario span { padding:6px 0; border-radius:4px; }
-  .calendario .libre { color:#879497; } .calendario .elegido { background:var(--principal); color:#fff; font-weight:600; }
+  .pie { flex:none; padding:12px 17px 16px; background:#fff; border-top:1px solid var(--linea); display:flex; gap:8px; }
+  .asistente { flex:1; background:var(--acento); color:#25130c; border:0; border-radius:22px; padding:12px; font-size:14px; font-weight:600; }
+  .pie .campo { flex:1; min-width:0; } .pie .primario { padding:9px 14px; }
+  .burbuja { max-width:86%; border-radius:12px; padding:9px 12px; font-size:14px; background:#fff; border:1px solid var(--linea); align-self:flex-start; overflow-wrap:anywhere; }
+  .burbuja.mia { align-self:flex-end; background:#d5e7e9; border-color:#d5e7e9; }
+  .propuesta { background:#fff; border:2px solid var(--principal); border-radius:8px; padding:12px; display:grid; gap:4px; font-size:14px; }
+  .propuesta .primario { margin-top:8px; }
 
   .pasos { list-style:none; margin:0; padding:0; }
   .pasos li { padding:5px 0 5px 24px; position:relative; color:var(--suave); }
@@ -114,6 +116,7 @@
   <div class="externa" id="externa" hidden></div>
 </main>
 <script src="reglas.js"></script>
+<script src="asistente.js"></script>
 <script>
 const R = window.Reglas;
 const $ = (s) => document.querySelector(s);
@@ -138,7 +141,7 @@ const OTRAS = [{ id: 1, empleado: 'Mateo Quintero', tipo: 'Cumpleaños', inicio:
 
 const s = {
   vista: 'app', lista: 'Solicitudes', resaltarMes: '',
-  pantalla: 'scrInicio', enviada: false, tipo: 'Vacaciones', inicio: '', regreso: '', motivo: '',
+  pantalla: 'scrInicio', enviada: false, chat: [], borrador: {}, mensaje: '', tipo: 'Vacaciones', inicio: '', regreso: '', motivo: '',
   solicitudes: [], abierta: null, comentario: '',
 };
 const actual = () => s.solicitudes.find((x) => x.id === s.abierta) || s.solicitudes.at(-1);
@@ -146,6 +149,23 @@ const validacion = () => R.validar(s, { hoy, festivos, previas: s.solicitudes })
 
 function ir(pantalla) { s.pantalla = pantalla; s.enviada = false; }
 function elegir(tipo) { Object.assign(s, { tipo, inicio: '', regreso: '', motivo: '' }); ir('scrSolicitud'); }
+function abrirAsistente() {
+  Object.assign(s, { borrador: {}, mensaje: '', chat: [{ texto: 'Hola, Valentina. Dime qué días necesitas y preparo la solicitud. Tú la revisas antes de enviarla.' }] });
+  ir('scrAsistente');
+}
+function preguntar(texto) {
+  if (!texto.trim()) return;
+  s.mensaje = '';
+  s.borrador = window.Asistente.interpretar(texto, { hoy, previo: s.borrador });
+  const v = s.borrador.pregunta ? null : R.validar(s.borrador, { hoy, festivos, previas: s.solicitudes });
+  s.chat.push({ texto, mia: true }, { texto: s.borrador.pregunta || (v.ok ? 'Listo. Revisa los datos antes de enviar.' : `${v.mensaje} ¿Qué otras fechas te sirven?`) });
+  s.borrador.dias = v?.ok ? v.dias : 0;
+}
+function revisar() {
+  const { tipo, inicio, regreso } = s.borrador;
+  elegir(tipo);
+  Object.assign(s, { inicio, regreso });
+}
 function enviar() {
   const v = validacion();
   if (!v.ok) return;
@@ -175,7 +195,13 @@ const VISTAS = {
       `<button class="opcion" data-c="btnFamilia" data-tipo="Día de la Familia">Día de la Familia<small>Un día por semestre</small></button>`,
       `<button class="primario" data-c="btnMisSolicitudes" data-ir="scrMisSolicitudes">Mis solicitudes</button>`,
     ];
-    return cab('TimeOff 365') + `<div class="cuerpo">${c.join('')}</div>`;
+    return cab('TimeOff 365') + `<div class="cuerpo">${c.join('')}</div><div class="pie"><button class="asistente" data-c="btnAsistente" data-asistente>Pedir con el asistente</button></div>`;
+  },
+  scrAsistente() {
+    const b = s.borrador;
+    return cab('Asistente', 'scrInicio') + `<div class="cuerpo" id="chat" role="log">${s.chat.map((m) => `<div class="burbuja ${m.mia ? 'mia' : ''}">${esc(m.texto)}</div>`).join('')}
+      ${b.dias ? `<div class="propuesta"><b>${b.tipo}</b>${b.regreso ? `<span>Inicio: ${fecha(b.inicio)}</span><span>Regreso al trabajo: ${fecha(b.regreso)}</span>` : `<span>${fecha(b.inicio)}</span>`}<span>${textoDias(b.dias)}</span><button class="primario" data-c="btnRevisar" data-revisar>Revisar solicitud</button></div>` : ''}</div>
+      <form class="pie" id="formChat"><input class="campo" data-c="txtMensaje" maxlength="300" autocomplete="off" aria-label="Mensaje" placeholder="Vacaciones del 15 al 29 de marzo" value="${esc(s.mensaje)}"><button class="primario" data-c="btnPreguntar">Enviar</button></form>`;
   },
   scrSolicitud() {
     const vac = s.tipo === 'Vacaciones';
@@ -276,6 +302,10 @@ function pintarVista() {
 function pintarContexto() {
   const x = s.solicitudes.length ? actual() : null;
   $('#titular').textContent = 'Valentina usa la app desde su teléfono';
+  if (s.pantalla === 'scrAsistente') {
+    $('#detalle').textContent = enDemo ? 'Escribe lo que necesita. El asistente prepara la solicitud y ella decide si la envía.' : 'En esta simulación el asistente usa reglas sencillas. En la app real, un modelo de IA interpreta el mensaje.';
+    return;
+  }
   $('#detalle').textContent = !x || s.pantalla === 'scrSolicitud' || s.pantalla === 'scrInicio' ? 'Trabaja en Operaciones. Pide sus días sin formatos de Excel ni correos de seguimiento.'
     : x.estado.startsWith('Pendiente') ? `${aprobador(x)} ya tiene la solicitud en Teams y en su correo. Puede responder desde cualquiera de los dos.`
     : x.estado === 'Aprobada' ? 'Su líder y Talento Humano aprobaron. La confirmación queda disponible en la app.'
@@ -285,39 +315,50 @@ function pintarContexto() {
 function pintar() {
   $('#telefono').innerHTML = VISTAS[s.pantalla]();
   pintarValidacion(); pintarContexto(); pintarVista();
+  if ($('#chat')) $('#chat').scrollTop = $('#chat').scrollHeight;
 }
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = b.dataset;
+  if (b.form) return; // lo atiende el evento submit
   if (d.vista) s.vista = d.vista;
   else if (d.lista) s.lista = d.lista;
   else if (d.tipo) elegir(d.tipo);
   else if (d.ir) ir(d.ir);
   else if (d.abrir) { s.abierta = Number(d.abrir); ir('scrDetalle'); }
   else if (d.resp) responder(d.resp);
+  else if ('asistente' in d) abrirAsistente();
+  else if ('revisar' in d) revisar();
   else if ('enviar' in d) enviar();
   else if ('pdf' in d) { b.textContent = 'El PDF se genera en la app real'; return; }
   pintar();
 });
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  preguntar(s.mensaje);
+  pintar();
+  $('[data-c=txtMensaje]').focus();
+});
 document.addEventListener('input', (e) => {
   if (e.target.id === 'comentario') { s.comentario = e.target.value; return; }
-  const campo = { dpInicio: 'inicio', dpRegreso: 'regreso', txtMotivo: 'motivo' }[e.target.dataset.c];
+  const campo = { dpInicio: 'inicio', dpRegreso: 'regreso', txtMotivo: 'motivo', txtMensaje: 'mensaje' }[e.target.dataset.c];
   if (campo) { s[campo] = e.target.value; pintarValidacion(); }
 });
-// Demostración: cada cuadro es { ms, texto, hacer, toca, marca, calendario }
+// Demostración: cada cuadro es { ms, texto, hacer, toca, marca }
 const ver = (vista, lista = 'Solicitudes') => { s.vista = vista; s.lista = lista; };
-const escribir = (texto) => ({ ms: 260, texto: 'Escribe el motivo', hacer: () => { s.motivo = texto; } });
+const FRASE = 'Quiero vacaciones del 15 al 29 de marzo';
+const escribir = (n) => ({ ms: 280, texto: 'Escribe lo que necesita', hacer: () => { s.mensaje = FRASE.slice(0, n); } });
 const DEMO = [
   { ms: 1900, texto: 'Valentina abre la app' },
-  { ms: 1000, texto: 'Elige Vacaciones', toca: '[data-c=btnVacaciones]' },
-  { ms: 900, texto: 'Elige la fecha de inicio', hacer: () => elegir('Vacaciones'), toca: '[data-c=dpInicio]' },
-  { ms: 1200, texto: 'Elige la fecha de inicio', calendario: ['dpInicio', '2027-03-15'], toca: '.elegido' },
-  { ms: 800, texto: 'Elige la fecha de regreso', hacer: () => { s.inicio = '2027-03-15'; }, toca: '[data-c=dpRegreso]' },
-  { ms: 1200, texto: 'Elige la fecha de regreso', calendario: ['dpRegreso', '2027-03-29'], toca: '.elegido' },
-  { ms: 2300, texto: 'La app calcula 7 días hábiles, sin fines de semana ni festivos', hacer: () => { s.regreso = '2027-03-29'; }, marca: '[data-c=lblDias]' },
-  escribir('Viaje'), escribir('Viaje fam'), escribir('Viaje familiar'),
+  { ms: 1200, texto: 'Toca el asistente', toca: '[data-c=btnAsistente]' },
+  { ms: 1500, texto: 'El asistente le pregunta qué necesita', hacer: abrirAsistente },
+  escribir(7), escribir(17), escribir(27), escribir(FRASE.length),
+  { ms: 700, texto: 'Escribe lo que necesita', toca: '[data-c=btnPreguntar]' },
+  { ms: 2600, texto: 'El asistente prepara la solicitud y calcula los días', hacer: () => preguntar(s.mensaje) },
+  { ms: 1000, texto: 'Valentina la revisa antes de enviarla', toca: '[data-c=btnRevisar]' },
+  { ms: 2300, texto: '7 días hábiles, sin fines de semana ni festivos', hacer: revisar, marca: '[data-c=lblDias]' },
   { ms: 1000, texto: 'Envía la solicitud', toca: '[data-c=btnEnviar]' },
   { ms: 2000, texto: 'Solicitud enviada: pendiente del líder', hacer: enviar },
   { ms: 2600, texto: 'En SharePoint se crea la fila', hacer: () => ver('sharepoint') },
@@ -332,26 +373,12 @@ const DEMO = [
   { ms: 3200, texto: 'Vacaciones aprobadas, con confirmación en PDF', hacer: () => ir('scrDetalle') },
 ];
 
-function abrirCalendario([control, elegido]) {
-  const mes = elegido.slice(0, 7), celdas = [];
-  const primero = (new Date(mes + '-01T00:00:00Z').getUTCDay() + 6) % 7;
-  for (let i = 0; i < primero; i++) celdas.push('<span></span>');
-  for (let d = mes + '-01'; d.startsWith(mes); d = R.sumarDias(d, 1)) {
-    const libre = R.diasHabiles(d, R.sumarDias(d, 1), festivos) === 0;
-    celdas.push(`<span class="${d === elegido ? 'elegido' : libre ? 'libre' : ''}">${Number(d.slice(8))}</span>`);
-  }
-  const titulo = new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(elegido + 'T00:00:00Z'));
-  const campo = $(`[data-c=${control}]`).getBoundingClientRect(), tel = $('#telefono').getBoundingClientRect();
-  $('#telefono').insertAdjacentHTML('beforeend', `<div class="calendario" style="top:${campo.bottom - tel.top + 4}px"><b>${titulo}</b><div>${[...'LMMJVSD'].map((l) => `<span class="libre">${l}</span>`).join('')}${celdas.join('')}</div></div>`);
-}
-
 if (enDemo) {
   document.body.classList.add('demo');
   const n = Math.max(0, Math.min(Number(parametro) || 0, DEMO.length - 1));
   for (let i = 0; i <= n; i++) DEMO[i].hacer?.();
   pintar();
   const cuadro = DEMO[n];
-  if (cuadro.calendario) abrirCalendario(cuadro.calendario);
   if (cuadro.marca) $(cuadro.marca).classList.add('marcado');
   $('.estudio').insertAdjacentHTML('beforeend', `<div class="leyenda">${cuadro.texto}</div>`);
   if (cuadro.toca) {

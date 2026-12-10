@@ -15,13 +15,14 @@ node herramientas/generar_festivos.js 2027 2028                      # reescribe
 python herramientas/generar_gif.py                                   # regenera docs/demo.gif (Chrome o Edge, y Pillow)
 ```
 
-El prototipo no necesita servidor: abrir `prototipo/index.html`.
+El prototipo no necesita servidor: abrir `prototipo/index.html`. GitHub Pages publica `main` en https://jefferdaniel-dev.github.io/TimeOff-365/prototipo/.
 
 ## Cómo encajan las piezas
 
 - `docs/especificacion.md` es la fuente de verdad de nombres, estados, fórmulas y reglas. Si algo cambia, cambia primero ahí.
 - `prototipo/reglas.js` es la versión ejecutable de las reglas. La usan las pruebas y el prototipo. Las fórmulas de la app y las expresiones del flujo deben dar los mismos resultados.
 - `prototipo/index.html` también es la fuente del GIF: con `?cuadro=N` muestra el cuadro N de la demostración, que `herramientas/generar_gif.py` captura.
+- `prototipo/asistente.js` imita con reglas al asistente de IA, que en la app real sería un prompt (`docs/asistente.md`). El asistente prepara la solicitud; nunca la envía ni decide reglas.
 - App y flujo solo se comunican por las columnas de la lista `Solicitudes`. Renombrar una columna o un valor de `Estado` o `Tipo` afecta a ambos.
 - La app valida para orientar; el flujo decide. Toda regla debe estar en el flujo.
 

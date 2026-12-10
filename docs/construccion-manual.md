@@ -76,3 +76,4 @@ Repetir el tramo B con las personas `EsTH` activas, separadas por `;` y sin el s
 1. Ejecutar los criterios A1-A9 con cuentas distintas.
 2. Anotar los problemas en [problemas-y-soluciones.md](problemas-y-soluciones.md).
 3. Publicar y compartir primero con un grupo pequeño.
+4. Opcional, con licencia confirmada: agregar el [asistente de IA](asistente.md).
