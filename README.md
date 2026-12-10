@@ -1,6 +1,6 @@
 # TimeOff 365
 
-**Pedir vacaciones sin Excel ni correos de seguimiento.** El empleado solicita desde su teléfono, con un formulario o escribiéndole a un asistente; su líder y Talento Humano aprueban desde Teams o el correo, y todo queda registrado en SharePoint.
+**Pedir vacaciones sin Excel ni correos de seguimiento.** El empleado solicita desde su teléfono, su líder y Talento Humano aprueban desde Teams o el correo, y todo queda registrado en SharePoint.
 
 `Power Apps` · `Power Automate` · `SharePoint` · `Microsoft Teams` · `Power Fx` · `Agentes de IA`
 
@@ -8,13 +8,13 @@
 
 ![Una empleada pide vacaciones al asistente de la app, su líder aprueba en Teams, Talento Humano aprueba por correo y SharePoint se actualiza en cada paso](docs/demo.gif)
 
-> Esta es una simulación para ayudar a entender el funcionamiento, no una grabación de la app. El asistente de la simulación usa reglas sencillas; el diseño real usa IA. La empresa, Veltramar, y sus datos son ficticios.
+> Esta es una simulación para ayudar a entender el funcionamiento, no una grabación de la app. La empresa, Veltramar, y sus datos son ficticios.
 
 ## El problema y la solución
 
 | Antes | Con TimeOff 365 |
 |---|---|
-| Formatos sueltos en Excel o Word | Una app con solo los campos necesarios, o un mensaje al asistente |
+| Formatos sueltos en Excel o Word | Una app con solo los campos necesarios |
 | Días hábiles contados a mano | Cálculo automático con festivos de Colombia |
 | Aprobaciones perdidas entre mensajes | Respuesta desde Teams o correo, con límite de 5 días |
 | Nadie sabe en qué va la solicitud | Un estado visible para todos los implicados |
@@ -53,9 +53,14 @@ Este repositorio es una versión nueva, sin información de esa empresa. Corrige
 
 - **Reglas probadas:** anticipación, días hábiles, límites por año y semestre, y años sin festivos cargados.
 - **Seguridad desde el diseño:** el flujo vuelve a validar, nadie aprueba su propia solicitud y un error nunca aprueba por defecto.
-- **IA con límites:** el [asistente](docs/asistente.md) prepara la solicitud; la persona la revisa y la envía, y el flujo la valida.
 - **Listo para un agente:** especificación única, cuatro [skills](.claude/skills) y criterios de aceptación con evidencia.
 - **Aprendizaje documentado:** [18 problemas](docs/problemas-y-soluciones.md), separando los que ocurrieron, los detectados en revisión y los previsibles.
+
+## Mejora propuesta: un asistente de IA
+
+El empleado escribe "Quiero vacaciones del 15 al 29 de marzo" y la app le prepara la solicitud. La IA solo interpreta el mensaje: la persona revisa y envía, y el flujo valida como siempre.
+
+Es viable en Power Apps, con licencia adicional. Está diseñado y se puede ver en la simulación, que usa reglas sencillas en lugar de IA. Opciones, costos y pruebas: [propuesta del asistente](docs/asistente.md).
 
 ## Explorar
 
@@ -64,7 +69,6 @@ Este repositorio es una versión nueva, sin información de esa empresa. Corrige
 | El diseño completo | [Especificación](docs/especificacion.md) |
 | Cómo construirla con IA | [Guía con IA](docs/guia-construccion.md) |
 | Cómo construirla a mano | [Guía manual](docs/construccion-manual.md) |
-| Cómo funciona el asistente y qué licencia pide | [Asistente de IA](docs/asistente.md) |
 | Cómo se mantienen los festivos | [Cargar festivos](docs/cargar-festivos.md) |
 
 **[Prueba la simulación](https://jefferdaniel-dev.github.io/TimeOff-365/prototipo/)**, o abre `prototipo/index.html` si descargaste el repositorio. Puedes enviar una solicitud, responderla desde Teams o correo y ver cómo cambian las listas.

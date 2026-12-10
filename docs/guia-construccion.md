@@ -113,7 +113,7 @@ Construirlo por tramos, probando cada uno: validación (pasos 1-8), líder (9-10
 
 **Evidencia:** A1-A9 comprobados con al menos cuatro cuentas: empleado, líder y dos de TH.
 
-### Opcional: asistente de IA
+### Mejora propuesta: asistente de IA
 
 Solo después de verificar la app sin él, y con la licencia confirmada. Diseño, prompt y pruebas en [asistente.md](asistente.md).
 

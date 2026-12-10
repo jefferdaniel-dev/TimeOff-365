@@ -1,6 +1,6 @@
-# Asistente para crear solicitudes
+# Mejora propuesta: asistente para crear solicitudes
 
-El empleado escribe "Quiero vacaciones del 15 al 29 de marzo" y la app prepara la solicitud. Es **opcional**: el formulario funciona igual sin él.
+El empleado escribe "Quiero vacaciones del 15 al 29 de marzo" y la app prepara la solicitud. No forma parte de la solución base: el formulario funciona igual sin él.
 
 **Estado:** diseñado y simulado. En la simulación, `prototipo/asistente.js` reconoce frases sencillas con reglas; no usa IA. Las fórmulas de este documento no se han ejecutado en Power Apps.
 

@@ -8,7 +8,7 @@ Fuente de verdad para nombres, reglas y contratos. Veltramar es una empresa de l
 
 Un empleado solicita **Vacaciones**, **Cumpleaños** o **Día de la Familia**. Aprueba su líder y después Talento Humano (TH). Al final recibe un PDF.
 
-Opcional: un [asistente de IA](asistente.md) que prepara la solicitud a partir de un mensaje. Requiere licencia adicional.
+Mejora propuesta, fuera de la solución base: un [asistente de IA](asistente.md) que prepara la solicitud a partir de un mensaje. Requiere licencia adicional.
 
 Fuera de esta versión: saldo de días acumulados, cancelaciones, reporte mensual y panel de estadísticas.
 
@@ -97,7 +97,7 @@ ClearCollect(colFestivos; Festivos)
 
 | Pantalla | Controles | Comportamiento |
 |---|---|---|
-| `scrInicio` | `lblSaludo`, `btnVacaciones`, `btnCumpleanos`, `btnFamilia`, `btnMisSolicitudes`, `btnAsistente` (opcional) | Si `gEmpleado` está vacío o inactivo, los botones de solicitud se deshabilitan y se indica contactar a TH |
+| `scrInicio` | `lblSaludo`, `btnVacaciones`, `btnCumpleanos`, `btnFamilia`, `btnMisSolicitudes`, `btnAsistente` (mejora propuesta) | Si `gEmpleado` está vacío o inactivo, los botones de solicitud se deshabilitan y se indica contactar a TH |
 | `scrSolicitud` | `lblTitulo`, `dpInicio`, `dpRegreso`, `lblDias`, `txtMotivo`, `lblError`, `btnEnviar`, `btnVolver` | `dpRegreso` solo es visible en Vacaciones |
 | `scrMisSolicitudes` | `galSolicitudes`, `btnActualizar`, `btnVolverInicio` | El color del estado sale de `Estado` |
 | `scrDetalle` | `lblTipo`, `lblFechas`, `lblEstado`, `lblMotivoRechazo`, `btnPDF`, `btnVolverLista` | `btnPDF` solo es visible si `RutaPDF` tiene valor |

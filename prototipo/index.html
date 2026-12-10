@@ -47,7 +47,8 @@
   .marcado { outline:3px solid var(--acento); outline-offset:2px; }
   .enviada { background:#dcf1e7; color:#0d5c3d; border-radius:6px; padding:11px 12px; font-weight:600; }
   .pie { flex:none; padding:12px 17px 16px; background:#fff; border-top:1px solid var(--linea); display:flex; gap:8px; }
-  .asistente { flex:1; background:var(--acento); color:#25130c; border:0; border-radius:22px; padding:12px; font-size:14px; font-weight:600; }
+  .asistente { flex:1; background:var(--acento); color:#25130c; border:0; border-radius:22px; padding:8px 12px; font-size:14px; font-weight:600; }
+  .asistente small { display:block; font-size:12px; font-weight:400; }
   .pie .campo { flex:1; min-width:0; } .pie .primario { padding:9px 14px; }
   .burbuja { max-width:86%; border-radius:12px; padding:9px 12px; font-size:14px; background:#fff; border:1px solid var(--linea); align-self:flex-start; overflow-wrap:anywhere; }
   .burbuja.mia { align-self:flex-end; background:#d5e7e9; border-color:#d5e7e9; }
@@ -195,7 +196,7 @@ const VISTAS = {
       `<button class="opcion" data-c="btnFamilia" data-tipo="Día de la Familia">Día de la Familia<small>Un día por semestre</small></button>`,
       `<button class="primario" data-c="btnMisSolicitudes" data-ir="scrMisSolicitudes">Mis solicitudes</button>`,
     ];
-    return cab('TimeOff 365') + `<div class="cuerpo">${c.join('')}</div><div class="pie"><button class="asistente" data-c="btnAsistente" data-asistente>Pedir con el asistente</button></div>`;
+    return cab('TimeOff 365') + `<div class="cuerpo">${c.join('')}</div><div class="pie"><button class="asistente" data-c="btnAsistente" data-asistente>Pedir con el asistente<small>Mejora propuesta</small></button></div>`;
   },
   scrAsistente() {
     const b = s.borrador;
@@ -303,7 +304,7 @@ function pintarContexto() {
   const x = s.solicitudes.length ? actual() : null;
   $('#titular').textContent = 'Valentina usa la app desde su teléfono';
   if (s.pantalla === 'scrAsistente') {
-    $('#detalle').textContent = enDemo ? 'Escribe lo que necesita. El asistente prepara la solicitud y ella decide si la envía.' : 'En esta simulación el asistente usa reglas sencillas. En la app real, un modelo de IA interpreta el mensaje.';
+    $('#detalle').textContent = enDemo ? 'Mejora propuesta: escribe lo que necesita. El asistente prepara la solicitud y ella decide si la envía.' : 'Mejora propuesta. En esta simulación el asistente usa reglas sencillas. En la app real, un modelo de IA interpreta el mensaje.';
     return;
   }
   $('#detalle').textContent = !x || s.pantalla === 'scrSolicitud' || s.pantalla === 'scrInicio' ? 'Trabaja en Operaciones. Pide sus días sin formatos de Excel ni correos de seguimiento.'
@@ -352,11 +353,11 @@ const FRASE = 'Quiero vacaciones del 15 al 29 de marzo';
 const escribir = (n) => ({ ms: 280, texto: 'Escribe lo que necesita', hacer: () => { s.mensaje = FRASE.slice(0, n); } });
 const DEMO = [
   { ms: 1900, texto: 'Valentina abre la app' },
-  { ms: 1200, texto: 'Toca el asistente', toca: '[data-c=btnAsistente]' },
-  { ms: 1500, texto: 'El asistente le pregunta qué necesita', hacer: abrirAsistente },
+  { ms: 1200, texto: 'Mejora propuesta: pedir con un asistente de IA', toca: '[data-c=btnAsistente]' },
+  { ms: 1500, texto: 'Mejora propuesta: el asistente pregunta qué necesita', hacer: abrirAsistente },
   escribir(7), escribir(17), escribir(27), escribir(FRASE.length),
   { ms: 700, texto: 'Escribe lo que necesita', toca: '[data-c=btnPreguntar]' },
-  { ms: 2600, texto: 'El asistente prepara la solicitud y calcula los días', hacer: () => preguntar(s.mensaje) },
+  { ms: 2600, texto: 'Mejora propuesta: el asistente prepara la solicitud', hacer: () => preguntar(s.mensaje) },
   { ms: 1000, texto: 'Valentina la revisa antes de enviarla', toca: '[data-c=btnRevisar]' },
   { ms: 2300, texto: '7 días hábiles, sin fines de semana ni festivos', hacer: revisar, marca: '[data-c=lblDias]' },
   { ms: 1000, texto: 'Envía la solicitud', toca: '[data-c=btnEnviar]' },
