@@ -20,7 +20,7 @@
 ## Cómo funciona
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Empleado<br>Power Apps] --> B[(SharePoint<br>Solicitudes)]
     B --> C{Power Automate<br>valida las reglas}
     C -->|No cumple| R[Rechazada<br>con motivo]
