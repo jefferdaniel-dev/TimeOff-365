@@ -1,6 +1,6 @@
 ---
 name: construir-pantalla
-description: Crea o modifica pantallas y fórmulas Power Fx de la app de lienzo TimeOff 365. Usar para cualquier trabajo en scrInicio, scrSolicitud, scrMisSolicitudes scrDetalle o scrAsistente, o ante un error de fórmula.
+description: Crea o modifica pantallas y fórmulas Power Fx de la app de lienzo TimeOff 365. Usar para cualquier trabajo en scrInicio, scrSolicitud, scrMisSolicitudes, scrDetalle o scrAsistente, o ante un error de fórmula.
 ---
 
 # Construir una pantalla
